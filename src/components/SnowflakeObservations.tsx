@@ -2,6 +2,7 @@
 
 import {CSSProperties, PointerEvent, WheelEvent, useEffect, useMemo, useRef, useState} from 'react';
 import styles from './SnowflakeObservations.module.css';
+import {optimized} from '../images';
 
 const chapters = [
   {title:'SELF', image:'/observations/story-01.jpg', primary:'TRACES & MEMORY', secondary:'LOOKING INWARD', copy:'In layered traces, recognize the weight left by the self.', path:'/branches/01/index.html'},
@@ -27,6 +28,14 @@ export default function SnowflakeObservations({initialIndex = 0, onReturnHome, i
   const dragStart = useRef<number | null>(null);
   const dragged = useRef(false);
   const data = chapters[active];
+  const [imagesReady, setImagesReady] = useState(() => typeof window !== 'undefined' &&
+    (window.location.hash === '#observations' || new URLSearchParams(window.location.search).get('chapter') === 'observations'));
+  useEffect(() => {
+    if (imagesReady) return;
+    if (directEntry || inputLocked) {setImagesReady(true);return;}
+    const timer = window.setTimeout(() => setImagesReady(true), 1500);
+    return () => window.clearTimeout(timer);
+  },[directEntry,inputLocked,imagesReady]);
 
   useEffect(() => {
     const resize = () => {
@@ -140,10 +149,10 @@ export default function SnowflakeObservations({initialIndex = 0, onReturnHome, i
     }}>
       <div className={styles.grain} aria-hidden="true"/>
       <aside className={styles.meta}><div><span>OBSERVATION</span><strong>{data.primary}</strong></div><div><span>PERCEPTUAL PATH</span><strong>{data.secondary}</strong></div></aside>
-      <div className={styles.snowflakeScene} aria-hidden="true"><div className={styles.snowflakeRotor}><img src="/observations/snowflake-ice-v2.webp" alt=""/></div><div className={styles.snowShadow}/></div>
+      <div className={styles.snowflakeScene} aria-hidden="true"><div className={styles.snowflakeRotor}><img src={imagesReady?'/fast/observations/snowflake-ice-v2.avif':undefined} fetchPriority={directEntry?'auto':'low'} onError={e=>{if(e.currentTarget.src.endsWith('.avif')) e.currentTarget.src='/observations/snowflake-ice-v2.webp'}} alt=""/></div><div className={styles.snowShadow}/></div>
       <div className={styles.carouselWrap}><div className={styles.carousel}>
         {cards.map(({chapter, index, offset, style}) => <button key={chapter.title} type="button" className={`${styles.card} ${Math.abs(offset) < .5 ? styles.active : ''}`} style={style} onClick={event => {if (!dragged.current || event.detail===0) enterBranch(index);}} aria-label={`Enter the ${chapter.title} chapter${completed.includes(index+1) ? ', complete' : ''}`}>
-          <span className={styles.cloth}><img src={chapter.image} alt={`${chapter.title} chapter image`} draggable={false}/></span>
+          <span className={styles.cloth}><img src={imagesReady?optimized(chapter.image):undefined} fetchPriority={directEntry && !offset?'high':'low'} onError={e=>{if(e.currentTarget.src.endsWith('.avif')) e.currentTarget.src=chapter.image}} alt={`${chapter.title} chapter image`} draggable={false}/></span>
           {completed.includes(index + 1) && <span className={styles.done}>COMPLETE</span>}
         </button>)}
       </div></div>

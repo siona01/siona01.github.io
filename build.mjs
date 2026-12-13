@@ -17,7 +17,21 @@ const html = `<!doctype html>
   <link rel="stylesheet" href="/global.css">
   <style>@font-face{font-family:Montserrat;src:url(/assets/montserrat.woff2) format("woff2");font-weight:100 900;font-display:swap}</style>
   <link rel="stylesheet" href="/assets/site.css?v=33">
-  <script type="module" src="/assets/site.js?v=33"></script>
+  <script type="module" src="/assets/site.js?v=34"></script>
+  <script>
+    if (!location.pathname.startsWith('/result')) {
+      const params = new URLSearchParams(location.search);
+      const gallery = params.get('chapter') === 'observations' || location.hash === '#observations';
+      const index = Math.min(5, Math.max(0, parseInt(params.get('index'),10)||0));
+      const preload = document.createElement('link');
+      preload.rel = 'preload';
+      preload.as = 'image';
+      preload.type = 'image/avif';
+      preload.fetchPriority = 'high';
+      preload.href = gallery ? '/fast/observations/story-0'+(index+1)+'.avif' : '/fast/snowflakes/snowflake_gradient.avif';
+      document.head.append(preload);
+    }
+  </script>
 </head>
 <body><div id="root"></div></body>
 </html>`;

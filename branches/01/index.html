@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <link rel="preload" as="image" type="image/avif" href="/fast/branches/01/assets/memory-glass.avif" fetchpriority="high">
   <meta charset="utf-8" />
 <script data-restart>
 // Run in the document head before the gallery, quiz or result can read progress.
@@ -606,7 +607,9 @@
         const image = new Image();
         image.decoding = 'async';
         image.addEventListener('load', () => draw(performance.now()), { once: true });
-        image.src = items[index].src;
+        image.fetchPriority = index === active ? 'high' : 'low';
+        image.addEventListener('error', () => {image.src = items[index].src;}, {once:true});
+        image.src = '/fast/branches/01/' + items[index].src.replace('.webp','.avif');
         images[index] = image;
         return image;
       }
@@ -891,6 +894,7 @@
       resize();
       resizeSnow();
       loadImage(active);
+      items.forEach((_,index)=>loadImage(index));
       if (!prefersReduced) snowRaf = requestAnimationFrame(drawSnow);
     })();
   </script>

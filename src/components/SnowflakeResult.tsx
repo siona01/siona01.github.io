@@ -2,6 +2,7 @@
 
 import {useEffect, useState} from 'react';
 import styles from './SnowflakeResult.module.css';
+import {optimized} from '../images';
 
 const profiles = [
   {name:'Sensitive & Subtle', label:'Mist-Pink Feathered Snowflake', image:'/snowflakes/01-sensitive-soft-pink-feathery.webp', description:'You are highly attuned to emotions, change, and subtle details, often noticing what others miss. Your inner world is rich, empathetic, and easily moved by small moments.'},
@@ -32,7 +33,7 @@ export default function SnowflakeResult() {
   return <main className={styles.page}>
     {profile ? <section className={styles.result} aria-labelledby="profile-title">
       <figure className={styles.flake}>
-        <img src={profile.image} alt={`${profile.name}, ${profile.label}`} />
+        <img src={optimized(profile.image)} fetchPriority="high" onError={e=>{if(e.currentTarget.src.endsWith('.avif')) e.currentTarget.src=profile.image}} alt={`${profile.name}, ${profile.label}`} />
       </figure>
       <div className={styles.copy}>
         <p className={styles.eyebrow}>YOUR SNOWFLAKE · {String(typeIndex + 1).padStart(2, '0')} / 12</p>

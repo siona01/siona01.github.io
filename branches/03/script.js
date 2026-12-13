@@ -213,7 +213,7 @@ class ParticleImage {
       this.bindEvents();
       this.animate();
     };
-    if (this.image.complete) setup();
+    if (this.image.complete && this.image.naturalWidth) setup();
     else this.image.addEventListener('load', setup, { once: true });
   }
 

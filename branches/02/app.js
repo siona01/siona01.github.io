@@ -649,13 +649,21 @@
     }
   });
 
-  Promise.all(Object.entries(OUTLINE_SOURCES).map(([name, src]) => new Promise((resolve) => {
+  // Draw the active shape as soon as it is decoded, independently of the other four.
+  let running = false;
+  for (const [name, src] of Object.entries(OUTLINE_SOURCES)) {
     const image = new Image();
-    image.onload = () => { outlineImages[name] = image; resolve(); };
-    image.onerror = resolve;
-    image.src = src;
-  }))).then(() => {
-    resize();
-    requestAnimationFrame(loop);
-  });
+    image.fetchPriority = name === 'SEE' ? 'high' : name === 'BODY' ? 'auto' : 'low';
+    image.onload = () => {
+      outlineImages[name] = image;
+      if (name !== activeShape) return;
+      if (!running) {
+        running = true;
+        resize();
+        requestAnimationFrame(loop);
+      } else setTargets(name);
+    };
+    image.addEventListener('error', () => {image.src = src;}, {once:true});
+    image.src = '/fast/branches/02/' + src.slice(2).replace('.webp','.avif');
+  }
 })();
