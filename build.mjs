@@ -37,3 +37,15 @@ writeFileSync('branches/05/index.html',tech
   .replace('</head>',`<style>@font-face{font-family:Inter;src:url(/assets/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}</style></head>`)
   .replace(moduleTag,'<script type="module" src="/assets/technology.js?v=33"></script>'));
 
+// Include the reset inline so it runs even on a slow connection. Rebuilds replace the same block.
+const reset = '<script data-restart>\n' + readFileSync('src/restart.js','utf8').trim() + '\n</script>';
+const routes = ['.', 'dimensions', 'result', 'snowflake-switcher',
+  ...Array.from({length:6}, (_, i) => 'branches/0' + (i+1))];
+for (const dir of routes) {
+  const file = dir + '/index.html';
+  const source = readFileSync(file,'utf8').replace(/\n<script data-restart>[\s\S]*?<\/script>/, '');
+  const page = source.replace(/<meta charset=[^>]+>/i, tag => tag + '\n' + reset);
+  if (page === source) throw new Error('Missing charset in ' + file);
+  writeFileSync(file, page);
+}
+
