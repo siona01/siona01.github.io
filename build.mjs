@@ -2,6 +2,9 @@ import {build} from 'esbuild';
 import {mkdirSync, readFileSync, writeFileSync, copyFileSync} from 'node:fs';
 
 const config = {bundle:true, minify:true, target:'es2020', format:'esm', legalComments:'eof'};
+await build({...config,entryPoints:['src/quiz.js'],format:'iife',minify:false,outfile:'branches/portfolio-quiz.js'});
+copyFileSync('node_modules/@fontsource-variable/montserrat/LICENSE','assets/montserrat-LICENSE.txt');
+copyFileSync('node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2','assets/montserrat.woff2');
 await build({...config, entryPoints:['src/entry.tsx'], jsx:'automatic', outfile:'assets/site.js'});
 const html = `<!doctype html>
 <html lang="en">
@@ -12,8 +15,9 @@ const html = `<!doctype html>
   <meta name="description" content="An interactive study of individuality and connection. Same structure. Different paths. Different individuals.">
   <link rel="icon" href="/favicon.svg">
   <link rel="stylesheet" href="/global.css">
-  <link rel="stylesheet" href="/assets/site.css">
-  <script type="module" src="/assets/site.js"></script>
+  <style>@font-face{font-family:Montserrat;src:url(/assets/montserrat.woff2) format("woff2");font-weight:100 900;font-display:swap}</style>
+  <link rel="stylesheet" href="/assets/site.css?v=33">
+  <script type="module" src="/assets/site.js?v=33"></script>
 </head>
 <body><div id="root"></div></body>
 </html>`;
@@ -31,5 +35,5 @@ writeFileSync('branches/05/index.html',tech
   .replace(/<script type="importmap">[\s\S]*?<\/script>/,'')
   .replace(/<link [^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*>/g,'')
   .replace('</head>',`<style>@font-face{font-family:Inter;src:url(/assets/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}</style></head>`)
-  .replace(moduleTag,'<script type="module" src="/assets/technology.js"></script>'));
+  .replace(moduleTag,'<script type="module" src="/assets/technology.js?v=33"></script>'));
 

@@ -383,7 +383,7 @@
     }
   </style>
 <style id="portfolio-nav-style">.portfolio-back{position:fixed;top:24px;left:28px;z-index:2147483647;color:inherit!important;font:500 10px/1.2 Arial,sans-serif!important;letter-spacing:.14em;text-decoration:none!important;opacity:.62;mix-blend-mode:difference;transition:opacity .25s}.portfolio-back:hover{opacity:1}body{transition:opacity .48s ease}.portfolio-route-leaving{opacity:0!important}@media(max-width:640px){.portfolio-back{top:18px;left:18px;font-size:9px}}</style></head>
-<body><a class="portfolio-back" href="/?chapter=observations&index=0#observations">← BACK TO OBSERVATIONS</a><script src="/branches/portfolio-nav.js"></script>
+<body><a class="portfolio-back" href="/?chapter=observations&index=0#observations">← BACK TO OBSERVATIONS</a><script src="/branches/portfolio-nav.js?v=33"></script>
   <canvas id="snowCanvas" aria-hidden="true"></canvas>
 
   <main class="shell">
@@ -414,21 +414,22 @@
 
     <section class="screen screen-two" id="screenTwo" aria-labelledby="secondQuestion" aria-hidden="true">
       <div class="question-two">
-        <h2 id="secondQuestion" aria-label="When facing something unfamiliar, you tend to…">
-          <span class="word" style="--i:0">When</span>
-          <span class="word" style="--i:1">facing</span>
-          <span class="word" style="--i:2">something</span>
-          <span class="word" style="--i:3">unfamiliar,</span>
-          <span class="word" style="--i:4">you</span>
-          <span class="word" style="--i:5">tend</span>
-          <span class="word" style="--i:6">to…</span>
+        <h2 id="secondQuestion" aria-label="How do you usually respond to something unfamiliar">
+          <span class="word" style="--i:0">How</span>
+          <span class="word" style="--i:1">do</span>
+          <span class="word" style="--i:2">you</span>
+          <span class="word" style="--i:3">usually</span>
+          <span class="word" style="--i:4">respond</span>
+          <span class="word" style="--i:5">to</span>
+          <span class="word" style="--i:6">something</span>
+          <span class="word" style="--i:7">unfamiliar</span>
         </h2>
 
         <div class="answers" role="group" aria-label="Choose an answer">
-          <button type="button" class="answer"><span>OBSERVE</span></button>
-          <button type="button" class="answer"><span>APPROACH</span></button>
-          <button type="button" class="answer"><span>QUESTION</span></button>
-          <button type="button" class="answer"><span>FOLLOW</span></button>
+          <button type="button" class="answer"><span>PAUSE AND OBSERVE</span></button>
+          <button type="button" class="answer"><span>APPROACH AND UNDERSTAND</span></button>
+          <button type="button" class="answer"><span>ASK QUESTIONS AND REFLECT</span></button>
+          <button type="button" class="answer"><span>FOLLOW MY INTUITION</span></button>
         </div>
         <div class="result" id="result" aria-live="polite"></div>
       </div>
@@ -468,6 +469,8 @@
       let transitionDuration = prefersReduced ? 1 : 1320;
       let transitioning = false;
       let exploding = false;
+      let wheelLocked = false;
+      let wheelIdle = 0;
       let explosionStart = 0;
       let raf = 0;
       let pointerX = 0;
@@ -808,6 +811,16 @@
       }
 
       choices.forEach(choice => choice.addEventListener('click', () => select(Number(choice.dataset.index))));
+      screenOne.addEventListener('wheel', event => {
+        if (!event.deltaY || transitioning || exploding || screenOne.classList.contains('leaving')) return;
+        event.preventDefault();
+        clearTimeout(wheelIdle);
+        wheelIdle = window.setTimeout(() => { wheelLocked = false; }, 180);
+        if (wheelLocked) return;
+        wheelLocked = true;
+        const next = Math.max(0, Math.min(choices.length - 1, active + (event.deltaY > 0 ? 1 : -1)));
+        if (next !== active) select(next);
+      }, { passive: false });
       confirm.addEventListener('click', enterSecondQuestion);
       restart.addEventListener('click', reset);
 
@@ -847,5 +860,5 @@
       if (!prefersReduced) snowRaf = requestAnimationFrame(drawSnow);
     })();
   </script>
-<script src="/branches/portfolio-quiz.js"></script></body>
+<script src="/branches/portfolio-quiz.js?v=33"></script></body>
 </html>

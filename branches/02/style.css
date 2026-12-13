@@ -38,12 +38,15 @@ button, [role="button"] { cursor: none; }
 
 .experience { position: fixed; inset: 0; isolation: isolate; }
 
-.body-hotspot { --label-x: 130px; --label-y: 13px; position: absolute; z-index: 6; transform: translate(-50%, -50%); width: 44px; height: 44px; border: 0; outline: 0; background: transparent; color: #dcebf0; padding: 0; }
+.body-hotspot { --label-x: 90px; --label-y: 10px; position: absolute; z-index: 6; transform: translate(-50%, -50%); width: 44px; height: 44px; border: 0; outline: 0; background: transparent; color: #dcebf0; padding: 0; }
 .body-hotspot[hidden] { display: none; }
+.body-hotspot::before { content:""; position:absolute; left:50%; top:50%; width:8px; height:8px; border:1px solid rgba(190,239,255,.92); border-radius:50%; background:rgba(113,211,255,.44); box-shadow:0 0 7px rgba(92,201,255,.86),0 0 16px rgba(63,165,255,.42); transform:translate(-50%,-50%); transition:transform .22s ease,background .22s ease,box-shadow .22s ease; }
+.body-hotspot:hover::before,.body-hotspot.is-active::before,.body-hotspot:focus-visible::before { background:#d9f7ff; box-shadow:0 0 8px #aeeeff,0 0 20px rgba(67,183,255,.78); transform:translate(-50%,-50%) scale(1.35); }
 .body-hotspot span { position: absolute; left: var(--label-x); top: var(--label-y); padding: 8px 6px; font-size: 12px; line-height: 1; letter-spacing: .17em; white-space: nowrap; opacity: .68; text-shadow: 0 1px 8px #02060b; transition: color .22s ease, opacity .22s ease, text-shadow .22s ease, transform .22s ease; }
-.body-hotspot--hear { --label-x: -108px; --label-y: 13px; }
-.body-hotspot--touch { --label-x: 126px; --label-y: 8px; }
-.body-hotspot--move { --label-x: 104px; --label-y: 20px; }
+.body-hotspot--hear { --label-y: 10px; }
+.body-hotspot--hear span { left: auto; right: 58px; }
+.body-hotspot--touch { --label-x: 94px; --label-y: 6px; }
+.body-hotspot--move { --label-x: 90px; --label-y: 14px; }
 .body-hotspot:hover span, .body-hotspot.is-active span, .body-hotspot:focus-visible span { color: #bcefff; opacity: 1; text-shadow: 0 0 5px rgba(66, 193, 255, .98), 0 0 13px rgba(34, 156, 255, .82), 0 0 28px rgba(18, 111, 255, .58); transform: scale(1.045); }
 .body-hotspot:focus-visible { outline: 0; }
 
@@ -158,7 +161,7 @@ h1 {
 
 .body-panel { opacity: 0; transform: translate(-30px, -42%); pointer-events: none; }
 .body-panel.is-visible { opacity: 1; transform: translate(0, -42%); }
-.body-word { font-size: clamp(30px, 4.1vw, 72px); line-height: .95; max-width: 360px; }
+.body-word { max-width: 360px; font-family:"Montserrat",Arial,sans-serif; font-size:clamp(18px,2.2vw,30px); font-weight:600; line-height:1.25; letter-spacing:.025em; word-spacing:normal; text-wrap:balance; }
 .body-word.is-active { animation: body-word .55s cubic-bezier(.2,.8,.2,1); }
 @keyframes body-word { 0% { opacity: .2; filter: blur(10px); transform: translateY(12px); } 100% { opacity: 1; filter: blur(0); transform: none; } }
 
@@ -268,10 +271,10 @@ body.has-pointer .cursor { opacity: 1; }
 @keyframes noise { 0% { transform: translate3d(0,0,0); } 25% { transform: translate3d(2%,-1%,0); } 50% { transform: translate3d(-1%,2%,0); } 75% { transform: translate3d(1%,1%,0); } }
 
 @media (max-width: 760px) {
-  .body-hotspot { --label-x: 82px; }
-  .body-hotspot--hear { --label-x: -74px; }
-  .body-hotspot--touch { --label-x: 78px; }
-  .body-hotspot--move { --label-x: 72px; }
+  .body-hotspot { --label-x: 76px; }
+  .body-hotspot--hear span { right: 50px; }
+  .body-hotspot--touch { --label-x: 82px; }
+  .body-hotspot--move { --label-x: 76px; }
   .masthead { padding: 22px 20px 0; height: 88px; }
   .masthead::after { left: 20px; right: 20px; }
   h1 { font-size: clamp(15px, 4.2vw, 22px); letter-spacing: .055em; }
@@ -282,7 +285,7 @@ body.has-pointer .cursor { opacity: 1; }
   .body-panel { transform: translateX(-25px); }
   .body-panel.is-visible { transform: none; }
   .sense-word { font-size: clamp(48px, 16vw, 76px); }
-  .body-word { font-size: clamp(31px, 9vw, 46px); }
+  .body-word { font-size: clamp(18px, 5.6vw, 24px); }
   .hint, .body-hint { margin-top: 18px; }
   .stage-target { left: 20%; top: 15%; width: 70%; height: 57%; }
 }
@@ -296,3 +299,5 @@ body.has-pointer .cursor { opacity: 1; }
   .noise { animation: none; }
   .sense-word.is-changing, .body-word.is-active, .screen-flash.fire { animation-duration: .01ms; }
 }
+
+#sense-word{background:none;border:0;color:inherit;padding:0;cursor:pointer}

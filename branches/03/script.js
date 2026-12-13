@@ -4,7 +4,14 @@ function splitForDissolve(element, seedOffset = 0) {
   const text = element.textContent;
   element.textContent = '';
 
+  let group;
   [...text].forEach((char, index) => {
+    if(char === ' '){element.append(' ');group=null;return;}
+    if(!group){
+      group=document.createElement('span');
+      group.style.whiteSpace='nowrap';
+      element.appendChild(group);
+    }
     const span = document.createElement('span');
     span.className = 'dissolve-char';
     span.textContent = char === ' ' ? '\u00a0' : char;
@@ -19,7 +26,7 @@ function splitForDissolve(element, seedOffset = 0) {
     span.style.setProperty('--rest-y', `${((seed * 7) % 7) - 3}px`);
     span.style.setProperty('--rest-spin', `${(((seed * 5) % 5) - 2) * 0.22}deg`);
     span.style.setProperty('--delay', `${(index % 9) * 22}ms`);
-    element.appendChild(span);
+    group.appendChild(span);
   });
 }
 

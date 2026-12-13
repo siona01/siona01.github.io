@@ -46,7 +46,7 @@
     #morphButton {
         position: fixed;
         left: 50%;
-        bottom: 78px;
+        bottom: 24px;
         transform: translateX(-50%);
         padding: 12px 30px;
         font-size: 14px;
@@ -88,12 +88,12 @@
 
 <div id="container"></div>
 <div class="vignette"></div>
-<h1 class="question">WHEN YOU BECOME A NODE,<br>WHAT REMAINS OF YOU?</h1>
+<h1 class="question">WHAT DO YOU MOST WANT TO PRESERVE IN THE DIGITAL WORLD</h1>
 <nav class="label-list" aria-label="Choose a remaining trace">
-  <button class="shape-label active" data-index="01" data-pattern="0">SOUND</button>
-  <button class="shape-label" data-index="02" data-pattern="1">MEMORY</button>
-  <button class="shape-label" data-index="03" data-pattern="2">RELATIONSHIP</button>
-  <button class="shape-label" data-index="04" data-pattern="3">TRACE</button>
+  <button class="shape-label active" data-index="01" data-pattern="0">THE SOUND OF MY VOICE</button>
+  <button class="shape-label" data-index="02" data-pattern="1">AN IMPORTANT MEMORY</button>
+  <button class="shape-label" data-index="03" data-pattern="2">MY RELATIONSHIPS WITH OTHERS</button>
+  <button class="shape-label" data-index="04" data-pattern="3">THE TRACE I LEAVE BEHIND</button>
 </nav>
 <div class="hint">DRAG TO EXPLORE</div>
 <button id="morphButton">CONFIRM</button>
@@ -420,11 +420,28 @@ function init() {
         composer.setSize(innerWidth, innerHeight);
     });
     
-    document.querySelectorAll('.shape-label').forEach(button => button.addEventListener('click', () => {
-        if (isTrans) return;
-        document.querySelectorAll('.shape-label').forEach(item => item.classList.toggle('active', item === button));
+    const labels = [...document.querySelectorAll('.shape-label')];
+    const labelList = document.querySelector('.label-list');
+    let activeLabel = Math.max(0, labels.findIndex(button => button.classList.contains('active')));
+    let wheelHandled = false, wheelReset;
+
+    labels.forEach((button, index) => button.addEventListener('click', () => {
+        activeLabel = index;
+        labels.forEach(item => item.classList.toggle('active', item === button));
         beginMorph(Number(button.dataset.pattern));
     }));
+    labelList.addEventListener('wheel', event => {
+        event.preventDefault();
+        clearTimeout(wheelReset);
+        wheelReset = setTimeout(() => { wheelHandled = false; }, 160);
+        if (wheelHandled || isTrans || Math.abs(event.deltaY) < 4) return;
+        wheelHandled = true;
+        const next = Math.max(0, Math.min(labels.length - 1, activeLabel + (event.deltaY > 0 ? 1 : -1)));
+        if (next === activeLabel) return;
+        activeLabel = next;
+        labels.forEach((item, index) => item.classList.toggle('active', index === activeLabel));
+        beginMorph(Number(labels[activeLabel].dataset.pattern));
+    }, { passive: false });
     document.getElementById('morphButton').addEventListener('click', event => {
         const button = event.currentTarget;
         button.textContent = 'CONFIRMED';
@@ -508,5 +525,5 @@ function animate() {
 init();
 animate();
 </script>
-<a class="portfolio-back" href="/?chapter=observations&index=4#observations">← BACK TO OBSERVATIONS</a><script src="/branches/portfolio-nav.js"></script>
-<script src="/branches/portfolio-quiz.js"></script>
+<a class="portfolio-back" href="/?chapter=observations&index=4#observations">← BACK TO OBSERVATIONS</a><script src="/branches/portfolio-nav.js?v=33"></script>
+<script src="/branches/portfolio-quiz.js?v=33"></script>

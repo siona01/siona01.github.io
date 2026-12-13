@@ -40,7 +40,8 @@
   let burst = 0;
   let lastTime = performance.now();
   let wheelDelta = 0;
-  let lastWheelSwitch = 0;
+  let wheelGestureLocked = false;
+  let wheelUnlockTimer;
   let touchStartY = null;
   let hoveredHotspot = null;
   let ambient = null;
@@ -51,10 +52,10 @@
   const particles = [];
   const stars = [];
   const bodyHotspots = [
-    { name: "SEE", x: .60, y: .30, radius: .075, part: "EYES" },
-    { name: "HEAR", x: .28, y: .34, radius: .065, part: "EAR" },
-    { name: "TOUCH", x: .53, y: .80, radius: .09, part: "FINGERTIPS" },
-    { name: "MOVE", x: .62, y: .92, radius: .075, part: "WRIST" }
+    { name: "SEE", label: "A VISUAL IMAGE", x: .60, y: .30, radius: .075, part: "EYES" },
+    { name: "HEAR", label: "A REMEMBERED SOUND", x: .28, y: .34, radius: .065, part: "EAR" },
+    { name: "TOUCH", label: "THE FEELING OF TOUCH", x: .53, y: .80, radius: .09, part: "FINGERTIPS" },
+    { name: "MOVE", label: "A BODY MOVEMENT", x: .62, y: .92, radius: .075, part: "WRIST" }
   ];
 
   class Particle {
@@ -328,7 +329,14 @@
 
   function setImageTargets(name, immediate) {
     const image = outlineImages[name];
-    if (!image) return;
+    if (!image) {
+      if(name==='BODY'){
+        const w=Math.min(innerWidth*.8,innerHeight*.48);
+        imageRect={x:(innerWidth-w)/2,y:innerHeight*.17,w,h:innerHeight*.49};
+        positionHotspots();
+      }
+      return;
+    }
     const mobile = width < 760;
     const area = mobile
       ? { x: width * .04, y: height * .16, w: width * .92, h: height * .52 }
@@ -394,10 +402,11 @@
     const button = document.createElement("button");
     button.type = "button";
     button.className = `body-hotspot body-hotspot--${spot.name.toLowerCase()}`;
-    button.setAttribute("aria-label", `${spot.name} — ${spot.part}`);
-    button.innerHTML = `<span>${spot.name}</span>`;
+    button.setAttribute("aria-label", `${spot.label} — ${spot.part}`);
+    button.innerHTML = `<span>${spot.label}</span>`;
     button.hidden = true;
     button.addEventListener("pointerenter", () => selectSpot(spot));
+    button.addEventListener("pointerleave", () => selectSpot(null));
     button.addEventListener("focus", () => selectSpot(spot));
     button.addEventListener("click", () => { selectSpot(spot); activateBodySpot(); });
     document.querySelector(".experience").append(button);
@@ -416,7 +425,7 @@
 
   function selectSpot(spot) {
     hoveredHotspot = spot;
-    bodyWord.textContent = spot ? spot.name : "MOVE CLOSER";
+    bodyWord.textContent = spot ? spot.label : "MOVE CLOSER";
     document.querySelector(".body-hint").textContent = spot ? spot.part : "FIND A SENSE";
     cursor.classList.toggle("is-action", !!spot);
     cursorLabel.textContent = spot ? "SELECT" : "";
@@ -439,7 +448,7 @@
 
   function enterBody() {
     if (scene !== "senses") return;
-    document.dispatchEvent(new CustomEvent("sense-confirmed", {detail:SENSES[currentSense]}));
+    document.dispatchEvent(new CustomEvent("sense-confirmed",{detail:SENSES[currentSense]}));
     scene = "assembling";
     clearTimeout(shapeTimer);
     burst = reducedMotion ? .3 : 2.8;
@@ -460,38 +469,12 @@
   }
 
   function updateBodyHover() {
-    if (scene !== "body" || !imageRect) return;
-    let match = null;
-    let nearest = Infinity;
-    for (const spot of bodyHotspots) {
-      const x = imageRect.x + spot.x * imageRect.w;
-      const y = imageRect.y + spot.y * imageRect.h;
-      const distance = Math.hypot(pointer.tx - x, pointer.ty - y);
-      if (distance < Math.max(24, imageRect.w * spot.radius) && distance < nearest) {
-        match = spot;
-        nearest = distance;
-      }
-    }
-    if (match !== hoveredHotspot) {
-      selectSpot(match);
-      return;
-      hoveredHotspot = match;
-      cursor.classList.toggle("is-action", !!match);
-      cursorLabel.textContent = match ? "SELECT" : "";
-      if (match) {
-        bodyWord.textContent = match.name;
-        bodyWord.classList.remove("is-active");
-        void bodyWord.offsetWidth;
-        bodyWord.classList.add("is-active");
-      } else {
-        bodyWord.textContent = "MOVE CLOSER";
-      }
-    }
+    return;
   }
 
   function activateBodySpot() {
     if (!hoveredHotspot) return;
-    document.dispatchEvent(new CustomEvent("body-confirmed", {detail:hoveredHotspot.name}));
+    document.dispatchEvent(new CustomEvent("body-confirmed",{detail:hoveredHotspot.label}));
     burst = .48;
     flash.classList.remove("fire");
     void flash.offsetWidth;
@@ -587,12 +570,15 @@
     if (scene !== "senses") return;
     event.preventDefault();
     wheelDelta += event.deltaY;
-    const now = performance.now();
-    if (Math.abs(wheelDelta) >= 34 && now - lastWheelSwitch > 620) {
-      changeSense(currentSense + (wheelDelta > 0 ? 1 : -1), true);
+    clearTimeout(wheelUnlockTimer);
+    wheelUnlockTimer = setTimeout(() => {
+      wheelGestureLocked = false;
       wheelDelta = 0;
-      lastWheelSwitch = now;
-    }
+    }, 180);
+    if (wheelGestureLocked || Math.abs(wheelDelta) < 34) return;
+    changeSense(currentSense + (wheelDelta > 0 ? 1 : -1), true);
+    wheelDelta = 0;
+    wheelGestureLocked = true;
   }, { passive: false });
 
   window.addEventListener("keydown", (event) => {
@@ -624,6 +610,7 @@
   stageTarget.addEventListener("pointerleave", () => {
     if (scene === "senses") cursor.classList.remove("is-action");
   });
+  word.addEventListener("click", enterBody);
   stageTarget.addEventListener("click", () => scene === "senses" ? enterBody() : activateBodySpot());
   stageTarget.addEventListener("keydown", (event) => {
     if (event.key === "Enter" || event.key === " ") {
@@ -632,7 +619,7 @@
     }
   });
 
-  navButtons.forEach((button, i) => button.addEventListener("click", () => changeSense(i, true)));
+  navButtons.forEach((button, i) => button.addEventListener("click", () => { changeSense(i, true); enterBody(); }));
   navButtons[0].classList.add("is-active");
 
   soundToggle.addEventListener("click", () => {

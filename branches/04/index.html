@@ -53,7 +53,7 @@
     @media(max-width:700px){ .choices{display:block;width:auto;} .choice{top:49%;font-size:clamp(1.35rem,6vw,2.4rem);} }
   </style>
 <style id="portfolio-nav-style">.portfolio-back{position:fixed;top:24px;left:28px;z-index:2147483647;color:inherit!important;font:500 10px/1.2 Arial,sans-serif!important;letter-spacing:.14em;text-decoration:none!important;opacity:.62;mix-blend-mode:difference;transition:opacity .25s}.portfolio-back:hover{opacity:1}body{transition:opacity .48s ease}.portfolio-route-leaving{opacity:0!important}@media(max-width:640px){.portfolio-back{top:18px;left:18px;font-size:9px}}</style></head>
-<body><a class="portfolio-back" href="/?chapter=observations&index=3#observations">← BACK TO OBSERVATIONS</a><script src="/branches/portfolio-nav.js"></script>
+<body><a class="portfolio-back" href="/?chapter=observations&index=3#observations">← BACK TO OBSERVATIONS</a><script src="/branches/portfolio-nav.js?v=33"></script>
   <canvas id="space" aria-label="Interactive particle planet. Scroll to move closer and drag to rotate."></canvas>
   <div class="vignette"></div>
   <main>
@@ -78,8 +78,8 @@
     const flash = document.querySelector('#flash');
     const eyebrow = document.querySelector('#eyebrow');
     const phases = [
-      { q:'HOW DO YOU EXIST AMONG OTHERS?', e:'01 — YOUR POSITION', a:['APPROACH','OBSERVE','CONNECT','WITHDRAW'] },
-      { q:'Which connection matters most to you?', e:'02 — YOUR CONNECTION', a:['FAMILY','FRIEND','COMMUNITY','STRANGER'] }
+      { q:'HOW DO YOU USUALLY RELATE TO OTHERS', e:'01 — YOUR POSITION', a:['APPROACH AND PARTICIPATE','QUIETLY OBSERVE','CONNECT THROUGH COMMON GROUND','WITHDRAW AND KEEP MY DISTANCE'] },
+      { q:'WHO DO YOU MOST EASILY FORM A GENUINE CONNECTION WITH', e:'02 — YOUR CONNECTION', a:['CLOSE FAMILY','TRUSTED FRIENDS','A COMMUNITY WITH SHARED GOALS','STRANGERS I HAPPEN TO MEET'] }
     ];
     let phase=0, selected=0, wheelSum=0, spinY=0, spinX=-.08, targetY=0, targetX=-.08, dragging=false, lastX=0, lastY=0;
     let pointerX=0, pointerY=0, pointerTargetX=0, pointerTargetY=0, pointerActive=false;
@@ -205,7 +205,7 @@
       const data=phases[phase]; question.textContent=data.q; eyebrow.textContent=data.e; choicesEl.replaceChildren(); counter.replaceChildren();
       data.a.forEach((label,i)=>{
         const b=document.createElement('button'); b.className='choice'+(i===selected?' active':''); b.textContent=label; b.type='button'; b.setAttribute('aria-current',i===selected?'true':'false');
-        b.onclick=()=>{ if(selected===i) confirmChoice(); else {selected=i; syncChoice();} }; choicesEl.append(b);
+        b.onclick=()=>{ selected=i; confirmChoice(); }; choicesEl.append(b);
         const mark=document.createElement('i'); if(i===selected) mark.className='active'; counter.append(mark);
       });
       if(animate){ question.animate([{opacity:0,transform:'translateY(-7px)'},{opacity:1,transform:'none'}],{duration:520,easing:'ease-out'}); }
@@ -218,6 +218,7 @@
     }
     function step(dir){ const next=Math.max(0,Math.min(3,selected+dir)); if(next!==selected){ selected=next; travel=next; targetY+=dir*.34; syncChoice(); } }
     function confirmChoice(){
+      document.dispatchEvent(new CustomEvent('society-confirmed',{detail:{phase,choice:phases[phase].a[selected]}}));
       flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
       if(phase===0){ phase=1; selected=0; travel=0; renderUI(true); }
       else { status.textContent=`You chose ${phases[1].a[selected]}.`; targetY+=.7; }
@@ -237,8 +238,11 @@
     });
     canvas.addEventListener('pointerleave',()=>{pointerActive=false;pointerTargetX=0;pointerTargetY=0});
     canvas.addEventListener('pointerup',()=>dragging=false); canvas.addEventListener('pointercancel',()=>dragging=false);
-    addEventListener('keydown',e=>{ if(['ArrowDown','ArrowRight','ArrowUp','ArrowLeft','Enter',' '].includes(e.key))e.preventDefault(); if(['ArrowDown','ArrowRight'].includes(e.key))step(1); if(['ArrowUp','ArrowLeft'].includes(e.key))step(-1); if(e.key==='Enter'||e.key===' ')confirmChoice(); });
+    addEventListener('keydown',e=>{ if(e.target.closest?.('.portfolio-back'))return; if(['ArrowDown','ArrowRight','ArrowUp','ArrowLeft','Enter',' '].includes(e.key))e.preventDefault(); if(['ArrowDown','ArrowRight'].includes(e.key))step(1); if(['ArrowUp','ArrowLeft'].includes(e.key))step(-1); if(e.key==='Enter'||e.key===' ')confirmChoice(); });
+    let touchY;
+    addEventListener('touchstart', e=>{touchY=e.touches[0].clientY},{passive:true});
+    addEventListener('touchend', e=>{const diff=touchY-e.changedTouches[0].clientY;if(Math.abs(diff)>36)step(Math.sign(diff));},{passive:true});
     addEventListener('resize',resize); resize(); renderUI(); requestAnimationFrame(draw);
   </script>
-<script src="/branches/portfolio-quiz.js"></script></body>
+<script src="/branches/portfolio-quiz.js?v=33"></script></body>
 </html>

@@ -16,8 +16,9 @@ export default function UnifiedPortfolio() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const stored = Number(sessionStorage.getItem('observations-index'));
-    const requested = Number(params.get('index'));
+    let stored = 0;
+    try { stored = Number(sessionStorage.getItem('observations-index')); } catch {}
+    const requested = Number(params.get('index') ?? stored);
     const index = Number.isFinite(requested) ? requested : (Number.isFinite(stored) ? stored : 0);
     setInitialObservation(Math.max(0, Math.min(5, index)));
     if (params.get('chapter') === 'observations' || window.location.hash === '#observations') {

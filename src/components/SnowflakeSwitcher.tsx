@@ -77,7 +77,7 @@ export function SnowflakeSwitcher({onEnterNextPage, onEntryChange}:{onEnterNextP
     <section className="switcher-stage" aria-label="Six snowflake forms and entrance">
       <div className="switcher-copy switcher-copy-left">
         <h1 className={`is-active ${isEntry ? 'switcher-entry-title' : ''}`}>
-          {isEntry ? <ParticleBlurText key="entry" text="向下滑动进入下一页" />
+          {isEntry ? <ParticleBlurText key="entry" text="SCROLL DOWN TO CONTINUE" />
             : <ParticleBlurText key={index} text={form.title} />}
         </h1>
       </div>

@@ -1,18 +1,21 @@
-# siona01.github.io
+# Crystalline — Human × Snowflake
 
-[Crystalline — Human × Snowflake](https://siona01.github.io/)
+[Explore the site](https://siona01.github.io/)
 
-点击首页雪花，依次查看六种形态。按提示向下滑动，进入六重观察。每章完成选择后，点击底部按钮继续。完成六章后，网站会显示对应的雪花和解读。进度保存在当前浏览器的本地存储中。
+Click through the six snowflake forms, then scroll down. Select an image to explore a chapter. Choosing the final answer returns you to the gallery and marks that chapter COMPLETE. Scroll, swipe, or use the arrow keys to move between chapters. Once all six are complete, select the invitation below the gallery to generate your personal snowflake.
 
-## 项目结构
+Progress is stored in this browser on this domain. Answers stay on the device.
 
-- `src/` 包含首页、观察画廊、结果页的 React 源码和技术章节模板。
-- `branches/` 包含六个互动章节、导航和答题逻辑。第五章由 `src/technology.html` 生成。
-- `global.css` 沿用原项目编译好的全局样式。原始全局样式和布局保存在 `src/` 供参考。
-- `observations/` 和 `snowflakes/` 存放画廊、首页和结果页使用的图像。
-- `assets/` 包含构建后的脚本、模块样式、Inter 字体及许可文件。
+## Source
 
-## 构建
+This GitHub Pages edition follows the published Human × Snowflake Site, version 33. It preserves completed answers across refreshes and recognizes valid answers from the earlier GitHub Pages edition.
 
-使用 Node.js 22 或更高版本，在仓库根目录运行 `npm ci` 和 `npm run build`。构建脚本会更新静态入口、浏览器脚本、模块样式和第五章。GitHub Pages 从 main 分支根目录发布。站内路径以域名根目录为起点。
+- `src/components/` contains the React components for the home page, gallery, and result.
+- `src/quiz.js` handles the chapter interactions. `src/progress.js` validates answers and calculates the result.
+- `branches/` contains the six interactive chapters. The fifth chapter is built from `src/technology.html`.
+- `global.css` is the original compiled stylesheet. The original layout and global style sources are included for reference.
+- `assets/` includes the browser bundles, styles, locally hosted Inter and Montserrat fonts, and license files.
 
+## Build
+
+With Node.js 22 or later, run `npm ci` followed by `npm run build`. GitHub Pages serves the static files at the root of the main branch.

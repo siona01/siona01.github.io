@@ -4,15 +4,16 @@ import {CSSProperties, PointerEvent, WheelEvent, useEffect, useMemo, useRef, use
 import styles from './SnowflakeObservations.module.css';
 
 const chapters = [
-  {title:'自我', image:'/observations/story-01.jpg', primary:'痕迹与记忆', secondary:'从内部凝视', copy:'在被覆盖的痕迹里，辨认自我留下的重量。', path:'/branches/01/index.html'},
-  {title:'身体', image:'/observations/story-02.jpg', primary:'感官与边界', secondary:'触碰正在发生', copy:'身体是一层持续变化的边界，也是一种感知世界的方法。', path:'/branches/02/index.html'},
-  {title:'自然', image:'/observations/story-03.jpg', primary:'气候与循环', secondary:'读取自然信号', copy:'云层、温度与水汽，共同书写不可见的秩序。', path:'/branches/03/index.html'},
-  {title:'社会', image:'/observations/story-04.jpg', primary:'个体与群体', secondary:'在关系中移动', copy:'个体围绕彼此移动，在距离中形成关系的轨迹。', path:'/branches/04/index.html'},
-  {title:'技术', image:'/observations/story-05.jpg', primary:'连接与延伸', secondary:'重新定义触觉', copy:'连接将触觉、记忆与判断，延伸到身体之外。', path:'/branches/05/index.html'},
-  {title:'宇宙', image:'/observations/story-06.jpg', primary:'引力与尺度', secondary:'向未知坠落', copy:'每一次坠落与扩散，都回应着更宏大的引力。', path:'/branches/06/index.html'},
+  {title:'SELF', image:'/observations/story-01.jpg', primary:'TRACES & MEMORY', secondary:'LOOKING INWARD', copy:'In layered traces, recognize the weight left by the self.', path:'/branches/01/index.html'},
+  {title:'BODY', image:'/observations/story-02.jpg', primary:'SENSES & BOUNDARIES', secondary:'TOUCH IN PROGRESS', copy:'The body is a constantly shifting boundary and a way of sensing the world.', path:'/branches/02/index.html'},
+  {title:'NATURE', image:'/observations/story-03.jpg', primary:'CLIMATE & CYCLES', secondary:'READING NATURAL SIGNALS', copy:'Clouds, temperature, and water vapor write an invisible order together.', path:'/branches/03/index.html'},
+  {title:'SOCIETY', image:'/observations/story-04.jpg', primary:'INDIVIDUAL & COLLECTIVE', secondary:'MOVING THROUGH RELATIONSHIPS', copy:'Individuals move around one another, forming relational paths through distance.', path:'/branches/04/index.html'},
+  {title:'TECHNOLOGY', image:'/observations/story-05.jpg', primary:'CONNECTION & EXTENSION', secondary:'REDEFINING TOUCH', copy:'Connection extends touch, memory, and judgment beyond the body.', path:'/branches/05/index.html'},
+  {title:'COSMOS', image:'/observations/story-06.jpg', primary:'GRAVITY & SCALE', secondary:'FALLING INTO THE UNKNOWN', copy:'Every fall and expansion responds to a larger gravity.', path:'/branches/06/index.html'},
 ];
 
 const modulo = (value:number, divisor:number) => ((value % divisor) + divisor) % divisor;
+import {readProgress} from '../progress';
 
 export default function SnowflakeObservations({initialIndex = 0, onReturnHome, inputLocked = false, directEntry = false}:{initialIndex?:number; onReturnHome:()=>void; inputLocked?:boolean; directEntry?:boolean}) {
   const [active, setActive] = useState(Math.max(0, Math.min(chapters.length - 1, initialIndex)));
@@ -20,10 +21,11 @@ export default function SnowflakeObservations({initialIndex = 0, onReturnHome, i
   const [compact, setCompact] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [completed, setCompleted] = useState<number[]>([]);
   const wheelLocked = useRef(false);
   const hasEnteredChapter = useRef(directEntry);
   const dragStart = useRef<number | null>(null);
-  const dragActive = useRef(active);
+  const dragged = useRef(false);
   const data = chapters[active];
 
   useEffect(() => {
@@ -39,6 +41,21 @@ export default function SnowflakeObservations({initialIndex = 0, onReturnHome, i
   useEffect(() => {setActive(Math.max(0, Math.min(chapters.length - 1, initialIndex)));}, [initialIndex]);
   useEffect(() => {if (inputLocked) setActive(0);}, [inputLocked]);
   useEffect(() => {if (directEntry) hasEnteredChapter.current = true;}, [directEntry]);
+  useEffect(() => {
+    function sync() {
+      setLeaving(false);
+      setCompleted(readProgress().completed);
+    }
+    sync();
+    window.addEventListener('pageshow', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('pageshow', sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+
+  const allComplete = [1,2,3,4,5,6].every(id => completed.includes(id));
 
   const cards = useMemo(() => chapters.map((chapter, index) => {
     const offset = modulo(index - active + chapters.length / 2, chapters.length) - chapters.length / 2;
@@ -62,7 +79,7 @@ export default function SnowflakeObservations({initialIndex = 0, onReturnHome, i
 
   function enterBranch(index:number) {
     if (leaving) return;
-    sessionStorage.setItem('observations-index', String(index));
+    try { sessionStorage.setItem('observations-index', String(index)); } catch {}
     setActive(index);
     setLeaving(true);
     window.setTimeout(() => window.location.assign(chapters[index].path), 520);
@@ -70,7 +87,7 @@ export default function SnowflakeObservations({initialIndex = 0, onReturnHome, i
 
   function onWheel(event:WheelEvent<HTMLElement>) {
     event.preventDefault();
-    if (!hasEnteredChapter.current) {
+    if (!hasEnteredChapter.current && inputLocked) {
       hasEnteredChapter.current = true;
       setActive(0);
       wheelLocked.current = true;
@@ -92,21 +109,25 @@ export default function SnowflakeObservations({initialIndex = 0, onReturnHome, i
 
   function onPointerDown(event:PointerEvent<HTMLElement>) {
     dragStart.current = event.clientY;
-    dragActive.current = active;
+    dragged.current = false;
     setDragging(true);
-    event.currentTarget.setPointerCapture(event.pointerId);
+    const owner = (event.target as Element).closest('button') || event.currentTarget;
+    owner.setPointerCapture(event.pointerId);
   }
 
   function onPointerUp(event:PointerEvent<HTMLElement>) {
     if (dragStart.current !== null) {
       const distance = event.clientY - dragStart.current;
-      if (Math.abs(distance) > 46) step(distance < 0 ? 1 : -1);
+      if (Math.abs(distance) > 46) {
+        dragged.current=true;
+        step(distance < 0 ? 1 : -1);
+      }
     }
     dragStart.current = null;
     setDragging(false);
   }
 
-  return <section id="observations" className={`${styles.chapter} ${leaving ? styles.leaving : ''}`} aria-label="雪的六重观察">
+  return <section id="observations" className={`${styles.chapter} ${leaving ? styles.leaving : ''}`} aria-label="Six snowflake observations">
     <svg className={styles.filterDefs} aria-hidden="true" width="0" height="0">
       <filter id="cloth-warp" x="-12%" y="-12%" width="124%" height="124%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.024" numOctaves="2" seed="7" result="noise"/><feGaussianBlur in="noise" stdDeviation="0.45" result="softNoise"/><feDisplacementMap in="SourceGraphic" in2="softNoise" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
     </svg>
@@ -115,20 +136,24 @@ export default function SnowflakeObservations({initialIndex = 0, onReturnHome, i
       if (event.key === 'ArrowLeft') step(-1);
       if (event.key === 'ArrowUp' && active === 0) onReturnHome();
       else if (event.key === 'ArrowUp') step(-1);
-      if (event.key === 'Enter') enterBranch(active);
+      if (event.key === 'Enter' && event.target === event.currentTarget) enterBranch(active);
     }}>
       <div className={styles.grain} aria-hidden="true"/>
-      <aside className={styles.meta}><div><span>观察切片</span><strong>{data.primary}</strong></div><div><span>感知路径</span><strong>{data.secondary}</strong></div></aside>
+      <aside className={styles.meta}><div><span>OBSERVATION</span><strong>{data.primary}</strong></div><div><span>PERCEPTUAL PATH</span><strong>{data.secondary}</strong></div></aside>
       <div className={styles.snowflakeScene} aria-hidden="true"><div className={styles.snowflakeRotor}><img src="/observations/snowflake-ice-v2.webp" alt=""/></div><div className={styles.snowShadow}/></div>
       <div className={styles.carouselWrap}><div className={styles.carousel}>
-        {cards.map(({chapter, index, offset, style}) => <button key={chapter.title} type="button" className={`${styles.card} ${Math.abs(offset) < .5 ? styles.active : ''}`} style={style} onPointerDown={event => event.stopPropagation()} onClick={() => enterBranch(index)} aria-label={`进入${chapter.title}研究分支`}>
-          <span className={styles.cloth}><img src={chapter.image} alt={`${chapter.title}章节图像`} draggable={false}/></span>
+        {cards.map(({chapter, index, offset, style}) => <button key={chapter.title} type="button" className={`${styles.card} ${Math.abs(offset) < .5 ? styles.active : ''}`} style={style} onClick={event => {if (!dragged.current || event.detail===0) enterBranch(index);}} aria-label={`Enter the ${chapter.title} chapter${completed.includes(index+1) ? ', complete' : ''}`}>
+          <span className={styles.cloth}><img src={chapter.image} alt={`${chapter.title} chapter image`} draggable={false}/></span>
+          {completed.includes(index + 1) && <span className={styles.done}>COMPLETE</span>}
         </button>)}
       </div></div>
-      <div className={styles.title}><span>CHAPTER</span><div><strong key={data.title}>{data.title}</strong></div><p><b>{String(active + 1).padStart(2,'0')}</b> / 06</p></div>
+      <div className={styles.title}><span>CHAPTER</span><div><strong key={data.title}>{data.title}</strong></div><p><b>{String(active + 1).padStart(2,'0')}</b><span>/</span><span>06</span></p></div>
       <div className={styles.caption}><i/><p key={data.copy}>{data.copy}</p></div>
       <div className={styles.progress}><span style={{transform:`scaleX(${(active + 1) / chapters.length})`}}/></div>
-      <p className={styles.hint}><span>SCROLL</span> 滚动 · 拖动 · 点击图片进入</p>
+      {allComplete
+        ? <button type="button" className={styles.generate} onPointerDown={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()} onClick={() => window.location.assign('/result/')}>YOU HAVE COMPLETED ALL SIX EXPLORATIONS · CLICK TO GENERATE YOUR PERSONAL SNOWFLAKE</button>
+        : <p className={styles.hint}><span>SCROLL</span> · DRAG · CLICK AN IMAGE TO ENTER</p>}
     </div>
   </section>;
 }
+

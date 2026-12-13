@@ -2,6 +2,10 @@
   const link = document.querySelector('.portfolio-back');
   if (!link) return;
   let leaving = false;
+  window.addEventListener('pageshow', () => {
+    leaving = false;
+    document.body.classList.remove('portfolio-route-leaving');
+  });
 
   const returnToObservations = event => {
     if (leaving) return;
