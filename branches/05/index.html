@@ -1,38 +1,4 @@
 <style id="portfolio-nav-style">.portfolio-back{position:fixed;top:24px;left:28px;z-index:2147483647;color:inherit!important;font:500 10px/1.2 Arial,sans-serif!important;letter-spacing:.14em;text-decoration:none!important;opacity:.62;mix-blend-mode:difference;transition:opacity .25s}.portfolio-back:hover{opacity:1}body{transition:opacity .48s ease}.portfolio-route-leaving{opacity:0!important}</style><meta charset="UTF-8" />
-<script data-restart>
-// Run in the document head before the gallery, quiz or result can read progress.
-(() => {
-  const navigation = performance.getEntriesByType('navigation')[0];
-  const reloading = navigation ? navigation.type === 'reload' : performance.navigation?.type === 1;
-  const generationKey = 'crystalline-restart';
-  const generation = () => {
-    try { return sessionStorage.getItem(generationKey); } catch { return null; }
-  };
-
-  if (reloading) {
-    history.scrollRestoration = 'manual';
-    try {
-      localStorage.removeItem('crystalline-six-branches-v1');
-      localStorage.removeItem('crystalline-final-profile-v1');
-    } catch {}
-    try {
-      sessionStorage.removeItem('observations-index');
-      sessionStorage.removeItem('crystalline-internal-return-v1');
-      sessionStorage.setItem(generationKey, String(Date.now()));
-    } catch {}
-    if (location.pathname !== '/' || location.search || location.hash) {
-      location.replace('/');
-      return;
-    }
-  }
-
-  // Back/forward cache may otherwise restore a previous question or result.
-  const initialGeneration = generation();
-  window.addEventListener('pageshow', event => {
-    if (event.persisted && generation() !== initialGeneration) location.replace('/');
-  });
-})();
-</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Morphing Shapes</title>
 

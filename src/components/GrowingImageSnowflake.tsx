@@ -1,9 +1,6 @@
 'use client';
 
 import {useEffect, useRef, useState} from 'react';
-import {cachedFlake, prepareFlake} from '../images';
-import maps from '../growth-maps.json';
-import previews from '../previews.json';
 
 const ANALYSIS_SIZE = 256;
 const GROWTH_DURATION_MS = 2000;
@@ -255,34 +252,10 @@ export default function GrowingImageSnowflake({src, alt, playKey}: {src:string; 
   const enhancedMaskId = `sf-enhanced-growth-${safeId}`;
   const thresholdId = `sf-growth-threshold-${safeId}`;
   const thresholdRef = useRef<SVGFEFuncAElement | null>(null);
-  // The six lossless masks were captured from createGrowthMap on the original images.
-  const preset = (maps as Record<string,string>)[src];
-  const preview = (previews as Record<string,string>)[src];
-  const [growthMap, setGrowthMap] = useState<string | null>(preset ?? null);
-  const [display, setDisplay] = useState(() => cachedFlake(src) || preview || src);
+  const [growthMap, setGrowthMap] = useState<string | null>(null);
   const [maskFailed, setMaskFailed] = useState(false);
-  const [finished, setFinished] = useState<number|null>(null);
 
   useEffect(() => {
-    let live = true;
-    const load = () => { void prepareFlake(src,'high').then(url => {
-      if (live && url) setDisplay(url);
-    }); };
-    // On return to the gallery the home panel is still mounted but offscreen.
-    const button = thresholdRef.current?.closest('button');
-    if (button && (location.hash === '#observations' || location.search.includes('chapter=observations')) && 'IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(entries=>{
-        if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();load();}
-      },{threshold:0.5});
-      observer.observe(button);
-      return () => {live=false;observer.disconnect();};
-    }
-    load();
-    return () => {live=false;};
-  },[src]);
-
-  useEffect(() => {
-    if (preset) return;
     let live = true;
     setGrowthMap(null);
     setMaskFailed(false);
@@ -292,7 +265,7 @@ export default function GrowingImageSnowflake({src, alt, playKey}: {src:string; 
       if (live) setMaskFailed(true);
     });
     return () => { live = false; };
-  }, [src,preset]);
+  }, [src]);
 
   useEffect(() => {
     const threshold = thresholdRef.current;
@@ -300,7 +273,6 @@ export default function GrowingImageSnowflake({src, alt, playKey}: {src:string; 
     threshold.setAttribute('tableValues', ALL_HIDDEN);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       threshold.setAttribute('tableValues', ALL_VISIBLE);
-      setFinished(playKey);
       return;
     }
 
@@ -311,10 +283,7 @@ export default function GrowingImageSnowflake({src, alt, playKey}: {src:string; 
       const elapsed = Math.min(1, (time - startTime) / GROWTH_DURATION_MS);
       threshold.setAttribute('tableValues', maskTable(smoothStep(elapsed)));
       if (elapsed < 1) animationFrame = window.requestAnimationFrame(update);
-      else {
-        threshold.setAttribute('tableValues', ALL_VISIBLE);
-        setFinished(playKey);
-      }
+      else threshold.setAttribute('tableValues', ALL_VISIBLE);
     };
     animationFrame = window.requestAnimationFrame(update);
     return () => window.cancelAnimationFrame(animationFrame);
@@ -356,7 +325,7 @@ export default function GrowingImageSnowflake({src, alt, playKey}: {src:string; 
         </mask>
       </>}
     </defs>
-    <image href={display} onError={()=>setDisplay(preview || src)} x="-500" y="-500" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" mask={maskFailed || finished === playKey ? undefined : `url(#${maskId})`} />
-    <image href={display} x="-500" y="-500" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" mask={`url(#${maskFailed || finished === playKey ? legacyMaskId : enhancedMaskId})`} />
+    <image href={src} x="-500" y="-500" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" mask={maskFailed ? undefined : `url(#${maskId})`} />
+    <image href={src} x="-500" y="-500" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" mask={`url(#${maskFailed ? legacyMaskId : enhancedMaskId})`} />
   </svg>;
 }

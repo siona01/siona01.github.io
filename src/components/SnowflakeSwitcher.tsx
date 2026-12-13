@@ -4,7 +4,6 @@ import {useEffect, useRef, useState} from 'react';
 import ParticleBlurText from './ParticleBlurText';
 import GrowingImageSnowflake from './GrowingImageSnowflake';
 import Snowfall from './Snowfall';
-import {prepareFlake} from '../images';
 
 const forms = [
   {image:'/snowflakes/snowflake_gradient.webp', title:'WHO AM I?', dimension:'SELF'},
@@ -24,19 +23,12 @@ export function SnowflakeSwitcher({onEnterNextPage, onEntryChange}:{onEnterNextP
   const form = forms[index];
   useEffect(() => { onEntryChange?.(isEntry); }, [isEntry, onEntryChange]);
   useEffect(() => {
-    if (!form || (!index && (location.hash === '#observations' || location.search.includes('chapter=observations')))) return;
-    let cancelled = false;
-    // Warm the next two in order, after the visible flake has first use of the connection.
-    async function warm() {
-      await prepareFlake(form.image, 'high');
-      for (const upcoming of forms.slice(index+1,index+3)) {
-        if (cancelled) return;
-        await prepareFlake(upcoming.image, 'low');
-      }
-    }
-    void warm();
-    return () => {cancelled=true};
-  }, [index,form]);
+    forms.forEach(({image}) => {
+      const preload = new Image();
+      preload.src = image;
+      void preload.decode?.().catch(() => {});
+    });
+  }, []);
 
   function next() {
     if (isEntry) return;

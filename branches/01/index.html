@@ -1,42 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <link rel="preload" as="image" type="image/avif" href="/fast/branches/01/assets/memory-glass.avif" fetchpriority="high">
   <meta charset="utf-8" />
-<script data-restart>
-// Run in the document head before the gallery, quiz or result can read progress.
-(() => {
-  const navigation = performance.getEntriesByType('navigation')[0];
-  const reloading = navigation ? navigation.type === 'reload' : performance.navigation?.type === 1;
-  const generationKey = 'crystalline-restart';
-  const generation = () => {
-    try { return sessionStorage.getItem(generationKey); } catch { return null; }
-  };
-
-  if (reloading) {
-    history.scrollRestoration = 'manual';
-    try {
-      localStorage.removeItem('crystalline-six-branches-v1');
-      localStorage.removeItem('crystalline-final-profile-v1');
-    } catch {}
-    try {
-      sessionStorage.removeItem('observations-index');
-      sessionStorage.removeItem('crystalline-internal-return-v1');
-      sessionStorage.setItem(generationKey, String(Date.now()));
-    } catch {}
-    if (location.pathname !== '/' || location.search || location.hash) {
-      location.replace('/');
-      return;
-    }
-  }
-
-  // Back/forward cache may otherwise restore a previous question or result.
-  const initialGeneration = generation();
-  window.addEventListener('pageshow', event => {
-    if (event.persisted && generation() !== initialGeneration) location.replace('/');
-  });
-})();
-</script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#F4F5F5" />
   <meta name="description" content="An interactive reflection on the forces that shape us." />
@@ -607,9 +572,7 @@
         const image = new Image();
         image.decoding = 'async';
         image.addEventListener('load', () => draw(performance.now()), { once: true });
-        image.fetchPriority = index === active ? 'high' : 'low';
-        image.addEventListener('error', () => {image.src = items[index].src;}, {once:true});
-        image.src = '/fast/branches/01/' + items[index].src.replace('.webp','.avif');
+        image.src = items[index].src;
         images[index] = image;
         return image;
       }
@@ -894,7 +857,6 @@
       resize();
       resizeSnow();
       loadImage(active);
-      items.forEach((_,index)=>loadImage(index));
       if (!prefersReduced) snowRaf = requestAnimationFrame(drawSnow);
     })();
   </script>
