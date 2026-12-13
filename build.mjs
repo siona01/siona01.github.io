@@ -1,0 +1,35 @@
+import {build} from 'esbuild';
+import {mkdirSync, readFileSync, writeFileSync, copyFileSync} from 'node:fs';
+
+const config = {bundle:true, minify:true, target:'es2020', format:'esm', legalComments:'eof'};
+await build({...config, entryPoints:['src/entry.tsx'], jsx:'automatic', outfile:'assets/site.js'});
+const html = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Crystalline — Human × Snowflake</title>
+  <meta name="description" content="An interactive study of individuality and connection. Same structure. Different paths. Different individuals.">
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/global.css">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script type="module" src="/assets/site.js"></script>
+</head>
+<body><div id="root"></div></body>
+</html>`;
+for (const dir of ['.', 'dimensions', 'result', 'snowflake-switcher']) {
+  mkdirSync(dir, {recursive:true});
+  writeFileSync(dir+'/index.html', html);
+}
+const tech = readFileSync('src/technology.html','utf8');
+const moduleTag = /<script type="module">([\s\S]*?)<\/script>/;
+await build({...config, stdin:{contents:tech.match(moduleTag)[1],resolveDir:process.cwd()}, outfile:'assets/technology.js'});
+copyFileSync('node_modules/three/LICENSE','assets/three-LICENSE.txt');
+copyFileSync('node_modules/@fontsource-variable/inter/LICENSE','assets/inter-LICENSE.txt');
+copyFileSync('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2','assets/inter.woff2');
+writeFileSync('branches/05/index.html',tech
+  .replace(/<script type="importmap">[\s\S]*?<\/script>/,'')
+  .replace(/<link [^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*>/g,'')
+  .replace('</head>',`<style>@font-face{font-family:Inter;src:url(/assets/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}</style></head>`)
+  .replace(moduleTag,'<script type="module" src="/assets/technology.js"></script>'));
+
